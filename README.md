@@ -1,8 +1,16 @@
 # react-native-android-alert-empty-message
 
-![Build](https://github.com/YevheniiKotyrlo/react-native-android-alert-empty-message/workflows/Pre%20Merge%20Checks/badge.svg)
+On Android, `Alert.alert(title, undefined, buttons)` shows an empty message area between the dialog's title and its buttons.
 
-This is your new React Native Reproducer project.
+`ReproducerApp/App.tsx` raises `Alert.alert('Discard changes?', undefined, [{text: 'Keep editing', style: 'cancel'}, {text: 'Discard', style: 'destructive'}])` on launch.
+
+With one Android device or emulator on adb:
+
+```sh
+bash reproduce-android.sh
+```
+
+It builds and installs the app, starts Metro, launches the app and reads the dialog with `uiautomator dump`. It exits 1 while the dialog lays out an empty `android:id/message` view between its title and its buttons, 0 once it has no message view, and 2 when a step fails or the dialog never shows.
 
 # Reproducer TODO list
 
