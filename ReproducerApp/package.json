@@ -23,6 +23,7 @@
     "@react-native-community/cli-platform-android": "21.0.0",
     "@react-native-community/cli-platform-ios": "21.0.0",
     "@react-native/babel-preset": "0.90.0-nightly-20261127-7a2d1d257",
+    "@react-native/community-cli-plugin": "0.90.0-nightly-20261127-7a2d1d257",
     "@react-native/eslint-config": "0.90.0-nightly-20261127-7a2d1d257",
     "@react-native/jest-preset": "0.90.0-nightly-20261127-7a2d1d257",
     "@react-native/metro-config": "0.90.0-nightly-20261127-7a2d1d257",
