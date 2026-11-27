@@ -16,7 +16,8 @@ function attribute(attributes, name) {
 function parseBounds(bounds) {
   const match = /^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$/.exec(bounds);
   if (!match) {
-    throw new Error(`unreadable bounds ${bounds}`);
+    console.log(`unreadable bounds "${bounds}" in the dump`);
+    process.exit(2);
   }
   const [left, top, right, bottom] = match.slice(1).map(Number);
   return { left, top, right, bottom, height: bottom - top };

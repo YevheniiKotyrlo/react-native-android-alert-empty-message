@@ -12,14 +12,6 @@ bash reproduce-android.sh
 
 It builds and installs the app, starts Metro, launches the app and reads the dialog with `uiautomator dump`. It exits 1 while the dialog lays out an empty `android:id/message` view between its title and its buttons, 0 once it has no message view, and 2 when a step fails or the dialog never shows.
 
-# Reproducer TODO list
-
-- [x] 1. Create a new reproducer project.
-- [ ] 2. Git clone your repository locally.
-- [ ] 3. Edit the project to reproduce the failure you're seeing.
-- [ ] 4. Push your changes, so that Github Actions can run the CI.
-- [ ] 5. Make sure the repository is public and share the link with the issue you reported.
-
 # How to use this Reproducer
 
 This project has been created with `npx @react-native-community/cli init` and is a vanilla React Native app.

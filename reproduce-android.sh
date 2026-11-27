@@ -30,31 +30,27 @@ abi=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 step ./gradlew assembleDebug -PreactNativeArchitectures="$abi"
 (cd android && ./gradlew --quiet assembleDebug "-PreactNativeArchitectures=$abi")
 step adb install -r app-debug.apk
-timeout 600 adb install -r android/app/build/outputs/apk/debug/app-debug.apk > /dev/null ||
-  { echo 'the install failed or did not finish within 600 s' >&2; exit 2; }
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk > /dev/null
 adb reverse tcp:8081 tcp:8081 > /dev/null
 step react-native start --port 8081
 
-exec {output}< <(node node_modules/react-native/cli.js start --port 8081 2>&1 || true)
+node node_modules/react-native/cli.js start --port 8081 > tmp/metro.log 2>&1 &
 metro=$!
-line=''
-while IFS= read -r -t 300 line <&"$output"; do
-  printf '%s\n' "$line" >> tmp/metro.log
-  [[ $line != *'Dev server ready'* ]] || break
+for _ in $(seq 300); do
+  ! grep -q 'Dev server ready' tmp/metro.log || break
+  sleep 1
 done
-if [[ $line != *'Dev server ready'* ]]; then
+if ! grep -q 'Dev server ready' tmp/metro.log; then
   cat tmp/metro.log >&2
   echo 'Metro did not say its dev server was ready' >&2
   exit 2
 fi
-cat <&"$output" >> tmp/metro.log &
-exec {output}<&-
-
 adb shell am force-stop "$package"
 step adb shell am start -n "$package/.MainActivity"
 adb shell am start -n "$package/.MainActivity" > /dev/null
 shown=
 for _ in $(seq 60); do
+  adb shell rm -f /sdcard/dialog.xml
   adb shell uiautomator dump /sdcard/dialog.xml > /dev/null
   adb exec-out cat /sdcard/dialog.xml > tmp/dialog.xml
   if grep -q 'text="Discard changes?"' tmp/dialog.xml; then
@@ -64,6 +60,7 @@ for _ in $(seq 60); do
   sleep 5
 done
 adb exec-out screencap -p > tmp/dialog.png
+adb shell rm -f /sdcard/dialog.xml
 adb shell input keyevent KEYCODE_BACK
 stop_metro
 [ -n "$shown" ] || { echo 'the dialog did not show within 300 s' >&2; exit 2; }
